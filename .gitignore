@@ -1,0 +1,20 @@
+# Project-2 generated artifacts
+
+# Feature extractions and combined arrays
+features/
+
+# Combined feature outputs (if stored elsewhere)
+**/*.npy
+
+# Dataset copies
+dataset/
+
+# Virtual environments / cache directories
+venv/
+__pycache__/
+.huggingface/
+.cache/
+
+# Logs and reports that can be regenerated
+*.log
+reports/
