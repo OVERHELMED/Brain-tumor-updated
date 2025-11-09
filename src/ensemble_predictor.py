@@ -24,7 +24,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-from utils.phase3_training_utils import (
+from src.utils.phase3_training_utils import (
     MODEL_OUTPUT_DIR,
     RESULTS_OUTPUT_DIR,
     compute_ece,

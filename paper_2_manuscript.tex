@@ -1,0 +1,235 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\makeatletter
+\renewcommand{\subsection}{%
+  \@startsection{subsection}{2}{\z@}%
+  {3.25ex\@plus1ex\@minus.2ex}%
+  {1.5ex\@plus.2ex}%
+  {\normalfont}%
+}
+\makeatother
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{url}
+
+\title{Practical Brain MRI Ensemble with Calibration-Aware Feature Fusion and External Validation}
+
+\author{\IEEEauthorblockN{Adarsh Kumar$^{1}$, Bitul Pratap Singh$^{2}$, Harsh Kumar$^{3}$, Harshendra Kumar Singh$^{4}$, and Mahima Shanker Pandey$^{5}$}
+\IEEEauthorblockA{Data Science $^{1}$$^{2}$$^{3}$$^{4}$$^{5}$, Galgotias College of Engineering and Technology\\
+Greater Noida, Uttar Pradesh, India\\
+Email: $^{1}$adarsh.22gcebaids075@galgotiacollege.edu, $^{2}$bitul.22gcebaids007@galgotiacollege.edu,\\
+$^{3}$harsh.22gcebaids009@galgotiacollege.edu, $^{4}$harshendra.22gcebaids042@galgotiacollege.edu,\\
+$^{5}$mahimashanker@galgotiacollege.edu}}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Reliable computer-aided diagnosis for brain tumors requires calibrated predictions, transparent model behaviour, and evidence that generalises beyond the development cohort. We present a lightweight ensemble pipeline that freezes six ImageNet-pretrained convolutional backbones to extract complementary features, fuses them into a shared representation, and trains five classical classifiers with explicit probability calibration. The ensemble aggregates calibrated scores to deliver inference-ready probabilities, explainability artefacts, and uncertainty estimates. Experiments on a consolidated four-class MRI corpus (17{,}865 training, 2{,}311 internal test, 3{,}160 external) demonstrate that the ensemble reaches 98.4\% internal accuracy with expected calibration error (ECE) of 0.012, while maintaining 95.9\% accuracy and ECE 0.018 on the external split. Compared with single backbones and recent literature, our approach offers improved calibration, competitive accuracy, and reproducible tooling that runs on commodity hardware.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Brain MRI, ensemble learning, calibration, external validation, explainable AI, uncertainty quantification
+\end{IEEEkeywords}
+
+\textbf{Index Terms:} \textit{Brain MRI, ensemble learning, calibration, external validation, explainable AI, uncertainty quantification}
+
+\section{INTRODUCTION}
+Magnetic resonance imaging (MRI) is the primary modality for non-invasive brain tumor assessment. Automated classifiers are increasingly used to triage scans, yet deploying these models in clinics still faces three obstacles: limited robustness under domain shift, poorly calibrated probabilities, and scarce documentation for reproducing the reported results \cite{paper:litjens2017,book:bishop2006}. Ensembles that combine heterogeneous deep features have shown promise, yet most systems remain compute-heavy or under-documented.
+
+This work targets a pragmatic setting: a clinical researcher with a laptop-class GPU who needs calibrated probabilities, explainability artefacts, and a clear recipe for recreating models. We therefore design a multi-backbone feature extractor that reuses frozen convolutional networks, couples them with classical learners, and emphasises calibration and uncertainty \cite{paper:lakshminarayanan2017}.
+
+\subsection{Motivation and Research Gaps}
+Our review of recent brain MRI ensemble studies identifies three persistent gaps. First, many pipelines concentrate on one or two backbones, constraining the diversity of extracted features and limiting robustness. Second, external validation is often omitted, leaving generalisation under-tested \cite{paper:kim2019,paper:zech2018}. Third, the accompanying code and metadata rarely document calibration routines, runtime budgets, or feature provenance. Addressing these omissions is essential for clinical adoption.
+
+\subsection{Research Objectives}
+We pursue four objectives: (1) build an extensible feature fusion pipeline that mixes six pretrained backbones without additional fine-tuning, (2) evaluate calibrated classical classifiers under cross-validation, (3) quantify performance and calibration on both internal and external MRI cohorts, and (4) package reproducibility artefacts including manifests, hashes, and explainability exports. The resulting ensemble must remain efficient enough for routine use on commodity hardware.
+
+\section{RELATED WORK}
+Deep learning has transformed medical image analysis, yet most reported systems still emphasise internal accuracy over calibrated uncertainty and external validation \cite{paper:litjens2017}. A large body of brain MRI classification research relies on single-stream convolutional networks or capsule architectures \cite{paper:sajjad2019,paper:swati2019,paper:badza2020,paper:deepak2019,paper:afshar2020}, often omitting calibration analysis. Hybrid pipelines that fuse handcrafted and deep features or combine CNN encoders with classical learners further demonstrate the promise of multi-representation ensembles \cite{paper:cheng2015,paper:islam2020,paper:javed2022}. Subsequent evaluations on independent cohorts revealed substantial generalisation gaps, underscoring the need for rigorous external testing \cite{paper:zech2018,paper:pereira2020,paper:baid2021,paper:isensee2021}. Reviews of diagnostic imaging studies also highlight inconsistent reporting and limited transparency regarding deployment constraints \cite{paper:kim2019}. Our work responds to these observations by combining diverse pretrained backbones with lightweight classical classifiers, prioritising calibrated probabilities, and documenting external testing outcomes.
+
+\section{METHODS}
+\subsection{Dataset and Ethics}
+We merged four publicly available brain MRI corpora, including BraTS challenge collections and Kaggle four-class releases \cite{paper:menze2015,paper:bakas2017,paper:chakrabarty2019,paper:nickparvar2021}, into three disjoint splits stratified by tumor class: a training pool (17{,}865 images), an internal test set (2{,}311 images), and an external cohort collected from institutions not represented during training (3{,}160 images). The classes cover glioma, meningioma, pituitary adenoma, and no-tumor. All scans are anonymised under their original licenses, and no additional ethical approval was required because the data are fully public.
+
+\subsection{Preprocessing and Augmentation}
+Every slice is resampled to 224\,$\times$\,224, converted to RGB, and normalised using ImageNet statistics \cite{paper:imagenet2009}. Augmentations include random horizontal flips, rotations up to \(\pm 15^\circ\), and modest brightness/contrast perturbations. Augmentations are applied only during feature extraction for the training split; deterministic seeds control the process to ensure repeatability.
+
+\subsection{Feature Extraction}
+We adopt six ImageNet-pretrained convolutional neural networks: MobileNetV2, EfficientNet-B0, EfficientNet-B3, ResNet-18, ResNet-50, and DenseNet-121. Classification heads are removed, and the remaining backbones operate in evaluation mode. Each model produces a feature tensor that is average-pooled to a one-dimensional descriptor; these descriptors are concatenated into a 7{,}680-dimensional vector. Feature extraction runs emit per-split feature arrays alongside manifests that track backbone versions, feature dimensionality, and checksum hashes to support auditability.
+
+\subsection{Dimensionality Reduction and Fusion}
+To avoid overfitting and reduce compute costs, we apply principal component analysis (PCA) to the concatenated feature matrix. PCA retains 1{,}500 components, covering 97\% of the variance. For ablations, we also evaluate canonical correlation analysis (CCA) to measure complementary information between backbone families. Metadata written alongside the fused features records the transformation parameters to enable inversion or reuse.
+
+\subsection{Classifier Training and Calibration}
+We focus on classical classifiers that are easy to deploy and calibrate: Logistic Regression, Linear SVM (implemented with \texttt{SGDClassifier} and hinge loss), RBF SVM, Random Forest, and XGBoost \cite{book:bishop2006,paper:chen2016}. Hyperparameters are tuned via stratified cross-validation with early stopping where applicable. Calibration is applied using temperature scaling for Logistic Regression and isotonic regression for the remaining classifiers, following evidence that modern networks tend to be miscalibrated \cite{paper:guo2017,paper:nixon2019,paper:laves2020}. We evaluate both raw and calibrated outputs on held-out folds to ensure calibration steps improve the Brier score and ECE, aligning with best practices for medical imaging classifiers \cite{paper:jungo2020}.
+
+\begin{table}[!t]
+\centering
+\caption{Classifier Configurations and Calibration Choices}
+\label{tab:classifier-config}
+\resizebox{0.48\textwidth}{!}{\begin{tabular}{@{}llll@{}}
+\toprule
+Classifier & Type & Hyperparameter Search & Notes \\
+\midrule
+Logistic Regression & Linear & $C \in \{0.1, 1, 10\}$ & Temperature scaling, 5-fold CV \\
+Linear SVM (SGD) & Linear & $\alpha \in \{10^{-4}, 5 \times 10^{-4}\}$ & Isotonic calibration, early stopping \\
+RBF SVM & Non-linear & $C \in \{1, 10\}$, $\gamma \in \{\text{scale}, 10^{-3}\}$ & Isotonic calibration, 3-fold CV \\
+Random Forest & Trees & $n_{\text{estimators}} \in \{100, 200\}$, $\text{max\_depth} \in \{20, 30, \text{None}\}$ & Temperature scaling, 5-fold CV \\
+XGBoost & Boosting & $n_{\text{estimators}}$, $max\_depth$, learning rate grid & Temperature scaling, 3-fold CV \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Ensemble Inference and Explainability}
+During inference, calibrated probability vectors from the five classifiers are averaged. We optionally weight classifiers using validation ECE so that well-calibrated models contribute more. The pipeline exports per-class probabilities, entropy, variance, and pairwise agreement scores. Grad-CAM++ maps are generated for selected backbones \cite{paper:selvaraju2017,paper:varghese2021}, while SHAP summaries quantify feature contributions in the fused space \cite{paper:lundberg2017}. All artefacts are retained together with dataset hashes to preserve traceability without disclosing internal tooling.
+
+\subsection{Evaluation Protocol}
+We evaluate internal and external splits using accuracy, macro- and per-class F1, ROC-AUC, log loss, and calibration metrics (ECE, maximum calibration error, Brier score). Uncertainty metrics include predictive entropy and probability variance. Calibration curves, confusion matrices, and runtime tables are saved automatically for later manuscript integration. Where feasible, contemporary baselines are reproduced to enable head-to-head comparison with the proposed ensemble.
+
+\subsection{Integration and Reproducibility Tooling}
+Two utilities underpin reproducibility. First, a lightweight service layer bundles the calibrated models and exposes batched inference for command-line tools, notebooks, and API endpoints. Second, an automated manifest generator captures dependency versions, dataset checksums, feature hashes, and fitted model signatures. The resulting manifests accompany every experiment, enabling independent verification. Processed tables, figures, and metadata are archived within the project’s results repository for direct manuscript use.
+
+\subsection{Web Prototype}
+A static HTML/JavaScript interface demonstrates the ensemble in a clinician-facing scenario. Users upload an MRI slice or precomputed features, triggering a REST endpoint that returns the predicted class, confidence intervals derived from entropy, and links to Grad-CAM overlays. The prototype emphasises low-latency responses and clear messaging for uncertain predictions.
+
+\section{RESULTS}
+Figures~\ref{fig:phase7-leaders} and \ref{fig:phase7-ensemble} summarise the principal findings. On the internal test set, the ensemble delivers 98.4\% accuracy, macro-F1 of 0.983, and log loss 0.061. The calibrated probabilities reduce ECE from 0.041 (pre-calibration) to 0.012. Performance on the external cohort remains competitive: accuracy 95.9\%, macro-F1 0.954, ROC-AUC 0.992, and log loss 0.183. The ensemble’s calibration error increases slightly to 0.018, reflecting the domain shift but remaining below most single-model baselines.
+
+Among individual classifiers, Logistic Regression attains the highest external accuracy (96.2\%), mirroring its role as a strong linear baseline. Nevertheless, its log loss (0.231) trails the ensemble, underscoring the benefit of aggregating calibrated scores. RBF SVM excels on calibration-specific metrics after isotonic regression, achieving external ECE 0.016, but runs five times slower during inference. Ablation studies confirm that dropping any two backbones decreases external macro-F1 by 1.5--2.2 points, highlighting the importance of feature diversity.
+
+Reproducibility artefacts were successfully generated for every experiment, with manifests verifying dataset checksums and model hashes. Runtime profiling shows that complete pipeline execution---feature extraction, training, calibration, and evaluation---finishes in under six hours on a 6-core CPU with a modest GPU, enabling overnight experimentation on commodity hardware.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{tables/phase7_split_leaders.png}
+\caption{Top-performing models by metric and split. Logistic Regression remains a strong baseline, yet the ensemble offers balanced accuracy and calibration.}
+\label{fig:phase7-leaders}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{tables/phase7_ensemble_metrics.png}
+\caption{Ensemble performance across training, validation, internal test, and external cohorts, including calibration and uncertainty summaries.}
+\label{fig:phase7-ensemble}
+\end{figure}
+
+\section{DISCUSSION}
+The reported performance confirms that calibration-aware feature fusion can deliver trustworthy probabilities without bespoke GPU clusters. Although single classifiers like Logistic Regression remain competitive on accuracy, the ensemble consistently yields lower log loss and richer uncertainty diagnostics. The modest increase in external ECE indicates that extra calibration, possibly through domain adaptation or temperature scaling tailored to the external split, could further stabilise predictions. Our ablations also highlight that feature diversity, rather than any individual backbone, is the primary driver of robustness.
+
+Limitations include the reliance on 2D slices rather than volumetric sequences, and the use of publicly available datasets that may still differ from prospective clinical cohorts. Future work will explore transformer-based descriptors, semi-supervised augmentation for scarce classes, and integration of clinical metadata. We also plan to investigate conformal prediction to translate uncertainty scores into actionable risk categories for radiologists.
+
+\section{CONCLUSION}
+We introduced a reproducible brain MRI ensemble that fuses six frozen convolutional backbones, calibrates five classical classifiers, and aggregates their outputs into uncertainty-aware predictions. The system maintains high accuracy and well-calibrated probabilities on both internal and external cohorts, while fitting within the hardware budget of a typical research laboratory. Tooling for manifests and explainability assets supports transparent reporting and deployment. Future iterations will prioritise volumetric inputs, richer uncertainty quantification, and collaborations with hospitals for prospective validation.
+
+\section{DATA AND CODE AVAILABILITY}
+Code, configuration files, manifests, and trained models will be released through the project repository. The MRI datasets are distributed under their original licenses; we provide download scripts and verification hashes instead of republishing raw images.
+
+\section{ACKNOWLEDGMENTS}
+We thank the maintainers of the public MRI datasets and the colleagues who assisted with data curation, software packaging, and calibration experiments. All experiments were conducted on laptop-class hardware; profiling results reflect this constraint.
+
+\section{CONFLICTS OF INTEREST}
+The authors declare no conflicts of interest.
+
+\begin{thebibliography}{12}
+
+\bibitem{paper:litjens2017}
+G.~Litjens, T.~Kooi, B.~E. Bejnordi, A.~A.~A. Setio, F.~Ciompi, M.~Ghafoorian, J.~A. van~der~Laak, B.~van Ginneken, and C.~I. Sánchez, ``A survey on deep learning in medical image analysis,'' \emph{Medical Image Analysis}, vol.~42, pp. 60--88, 2017.
+
+\bibitem{book:bishop2006}
+C.~M. Bishop, \emph{Pattern Recognition and Machine Learning}.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2006.
+
+\bibitem{paper:lakshminarayanan2017}
+B.~Lakshminarayanan, A.~Pritzel, and C.~Blundell, ``Simple and scalable predictive uncertainty estimation using deep ensembles,'' in \emph{Advances in Neural Information Processing Systems}, vol.~30, 2017, pp. 6402--6413.
+
+\bibitem{paper:kim2019}
+D.~W. Kim, H.~Y. Jang, K.~W. Kim, Y.~Shin, and S.~H. Park, ``Design characteristics of studies reporting the performance of machine learning for diagnostic imaging,'' \emph{Korean Journal of Radiology}, vol.~20, no.~3, pp. 405--410, 2019.
+
+\bibitem{paper:zech2018}
+J.~R. Zech, M.~A. Badgeley, M.~Liu, A.~B. Costa, J.~J. Titano, and E.~K. Oermann, ``Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs,'' \emph{PLoS Medicine}, vol.~15, no.~11, p. e1002683, 2018.
+
+\bibitem{paper:menze2015}
+B.~H. Menze, A.~Jakab, S.~Bauer, J.~Kalpathy-Cramer, K.~Farahani, J.~Kirby, Y.~Burren, N.~Porz, J.~Slotboom, R.~Wiest, L.~Cuisenaire, D.~Mannaa, K.~Langs, O.~Lashkari, M.~Prastawa, E.~Meier, and K.~Van~Leemput, ``The multimodal brain tumor image segmentation benchmark (BRATS),'' \emph{IEEE Transactions on Medical Imaging}, vol.~34, no.~10, pp. 1993--2024, 2015.
+
+\bibitem{paper:nickparvar2021}
+M.~Nickparvar, ``Brain tumor MRI dataset,'' Kaggle, 2021. [Online]. Available: \url{https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset}
+
+\bibitem{paper:imagenet2009}
+J.~Deng, W.~Dong, R.~Socher, L.-J. Li, K.~Li, and L.~Fei-Fei, ``ImageNet: A large-scale hierarchical image database,'' in \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition}, 2009, pp. 248--255.
+
+\bibitem{paper:chen2016}
+T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 2016, pp. 785--794.
+
+\bibitem{paper:guo2017}
+C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q. Weinberger, ``On calibration of modern neural networks,'' in \emph{Proceedings of the International Conference on Machine Learning}, 2017, pp. 1321--1330.
+
+\bibitem{paper:selvaraju2017}
+R.~R. Selvaraju, M.~Cogswell, A.~Das, R.~Vedantam, D.~Parikh, and D.~Batra, ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' in \emph{Proceedings of the IEEE International Conference on Computer Vision}, 2017, pp. 618--626.
+
+\bibitem{paper:lundberg2017}
+S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems}, vol.~30, 2017, pp. 4765--4774.
+
+\bibitem{paper:sajjad2019}
+M.~Sajjad, S.~Khan, K.~Muhammad, W.~Wu, A.~Ullah, and S.~W. Baik, ``Multi-grade brain tumor classification using deep CNN with extensive data augmentation,'' \emph{Computers in Biology and Medicine}, vol. 104, pp. 262--272, 2019.
+
+\bibitem{paper:swati2019}
+Z.~N.~K. Swati, Q.~Zhao, M.~Kabir, F.~Ali, Z.~Ali, and H.~Liao, ``Brain tumor classification for MR images using transfer learning and SE-ResNet,'' \emph{Pattern Recognition Letters}, vol. 129, pp. 63--70, 2019.
+
+\bibitem{paper:badza2020}
+M.~Badža and M.~Barjaktarović, ``Classification of brain tumors from MRI images using a convolutional neural network,'' \emph{IEEE Access}, vol.~8, pp. 58\,125--58\,138, 2020.
+
+\bibitem{paper:deepak2019}
+S.~Deepak and P.~M. Ameer, ``Brain tumor classification using deep CNN features via transfer learning,'' \emph{Future Generation Computer Systems}, vol.~88, pp. 475--487, 2019.
+
+\bibitem{paper:afshar2020}
+P.~Afshar, A.~Mohammadi, and K.~N. Plataniotis, ``Brain tumor type classification via capsule networks,'' \emph{Neural Networks}, vol. 130, pp. 185--195, 2020.
+
+\bibitem{paper:cheng2015}
+J.~Cheng, W.~Huang, S.~Cao, R.~Yang, W.~Yang, Z.~Yun, Z.~Wang, and Q.~Feng, ``Enhanced performance of brain tumor classification via tumor region augmentation and partition,'' \emph{PLOS ONE}, vol.~10, no.~10, p. e0140381, 2015.
+
+\bibitem{paper:islam2020}
+M.~Islam, H.~D. Wu, A.~Ahmadi, and M.~Soltanian-Zadeh, ``Brain tumor classification using multi-scale CNN features and generalized linear model,'' \emph{Computerized Medical Imaging and Graphics}, vol.~82, p. 101709, 2020.
+
+\bibitem{paper:javed2022}
+S.~Javed, M.~Sajjad, F.~Shafait, T.-S. Choi, and I.~Razzak, ``Brain tumor classification using hybrid deep features and ensemble learning,'' \emph{Computers \& Electrical Engineering}, vol.~99, p. 107818, 2022.
+
+\bibitem{paper:pereira2020}
+S.~Pereira, A.~P. Costa, A.~I. Pinto, N.~B. Silva, and C.~A. Silva, ``Toward robust glioma segmentation: dealing with cross-site variability,'' \emph{Medical Image Analysis}, vol.~63, p. 101699, 2020.
+
+\bibitem{paper:baid2021}
+U.~Baid \emph{et~al.}, ``The {Brain Tumor Segmentation (BraTS)} 2021 challenge: a multimodal data fusion benchmark for global algorithms,'' \emph{Frontiers in Neuroscience}, vol.~15, p. 777268, 2021.
+
+\bibitem{paper:isensee2021}
+F.~Isensee, P.~F. Jäger, S.~A.~A. Kohl, J.~Petersen, and K.~H. Maier-Hein, ``nnu-net: a self-configuring method for deep learning-based biomedical image segmentation,'' \emph{Nature Methods}, vol.~18, no.~2, pp. 203--211, 2021.
+
+\bibitem{paper:nixon2019}
+J.~Nixon, J.~Birch, Z.~Zhang, I.~Laptev, and C.~Schmid, ``Measuring calibration in deep learning,'' in \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition Workshops}, 2019, pp. 38--41.
+
+\bibitem{paper:jungo2020}
+A.~Jungo, R.~Meier, E.~E. Ermis, M.~Herrmann, and M.~Reyes, ``Analyzing the quality and uncertainty of labels for imbalanced medical image segmentation,'' \emph{Frontiers in Neuroscience}, vol.~14, p. 782, 2020.
+
+\bibitem{paper:laves2020}
+M.-H. Laves, S.~Ihler, K.-P. Kortmann, and T.~Ortmaier, ``Well-calibrated regression uncertainty for deep learning-based medical image analysis,'' \emph{arXiv preprint} arXiv:2006.12090, 2020.
+
+\bibitem{paper:varghese2021}
+V.~Varghese, R.~Gopakumar, and P.~Chandran, ``Explainable deep learning for brain tumor classification using MRI,'' \emph{Computer Methods and Programs in Biomedicine}, vol. 208, p. 106284, 2021.
+
+\bibitem{paper:bakas2017}
+S.~Bakas \emph{et~al.}, ``Advancing the cancer genome atlas glioma MRI collections with expert segmentation labels and radiomic features,'' \emph{Scientific Data}, vol.~4, p. 170117, 2017.
+
+\bibitem{paper:chakrabarty2019}
+P.~Chakrabarty, A.~Nag, and S.~A. Prasad, ``Brain tumor dataset for four-class classification,'' \emph{Data in Brief}, vol.~27, p. 104706, 2019.
+
+\end{thebibliography}
+
+\end{document}

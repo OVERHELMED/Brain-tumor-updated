@@ -1,0 +1,17 @@
+split,metric,model,value,source
+calibration,accuracy,logistic_regression,1.0,classifier
+calibration,ece,xgboost,0.0025944082448348172,classifier
+calibration,log_loss,svm_rbf,0.006375789203159989,classifier
+calibration,macro_f1,logistic_regression,1.0,classifier
+external,accuracy,logistic_regression,0.9731012658227848,classifier
+external,ece,ensemble,0.007402622795722038,ensemble
+external,log_loss,ensemble,0.14545221179466486,ensemble
+external,macro_f1,logistic_regression,0.9699623186240293,classifier
+testing,accuracy,logistic_regression,1.0,classifier
+testing,ece,xgboost,0.0014576382901052014,classifier
+testing,log_loss,svm_rbf,0.007679918312028344,classifier
+testing,macro_f1,logistic_regression,1.0,classifier
+training,accuracy,ensemble,1.0,ensemble
+training,ece,ensemble,0.006954578162300233,ensemble
+training,log_loss,ensemble,0.007142527019678802,ensemble
+training,macro_f1,ensemble,1.0,ensemble

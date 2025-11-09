@@ -344,6 +344,11 @@ Project-2/experiments/models/ensemble/
 - `phase5_external_summary.csv` (logistic regression highest accuracy ≈ 0.973; ensemble best log-loss ≈ 0.145 and ECE ≈ 0.0074).
 - `phase5_summary.json` consolidating the above tables for downstream reporting.
 
+### 5.4 Phase 7 Reporting Assets
+
+- `tables/phase7_split_leaders.csv`: best-performing model for each metric/split (e.g., logistic regression maximises external accuracy at 0.973, ensemble minimises external log-loss at ≈0.145 and ECE at ≈0.0074, SVM-RBF yields the lowest testing log-loss ≈0.0077).
+- `tables/phase7_ensemble_metrics.csv`: ensemble-only snapshot summarising accuracy (≥0.971), macro-F1, log-loss, calibration error, and uncertainty metrics (entropy, probability variance, agreement) across training, calibration, testing, and external splits.
+
 ### 5.4 Literature Benchmarks to Surpass
 
 | Dataset | Paper / Identifier | Reported Metrics | Observed Gaps | Our Differentiator |
@@ -360,7 +365,10 @@ Project-2/experiments/models/ensemble/
 ### 6.1 Integration with Existing Pipeline
 
 **Update Existing Scripts:**
-- Modify `working_predictor.py` to support ensemble
+- Wrap the ensemble in a reusable service (`utils/phase6_inference_utils.py`) with `predict_one` / `predict_batch` APIs.
+- Serve the ensemble through a lightweight FastAPI interface (`src/api.py`) that accepts combined feature vectors and responds with probabilities/uncertainty.
+- Export CSV/JSON comparison artefacts from Phase 5 into a dedicated `tables/` directory for manuscript integration.
+- Modify `working_predictor.py` (or downstream consumer) to load the `EnsembleService`.
 - Update backend `main.py` to use ensemble
 - Update Gradio app if needed
 - Add Grad-CAM++ / SHAP visualization hooks and expose via API/UI
@@ -393,13 +401,19 @@ Project-2/experiments/models/ensemble/
 
 ### 6.3 Reproducibility & Audit Trail
 
-- Save `run_manifest.json` capturing git commit, dependency hash, random seeds, dataset checksums
+- Generate `experiments/results/run_manifest.json` via `generate_run_manifest.py`, capturing dependency versions and MD5 fingerprints for combined features and trained models (optional `--notes`, `--extra` paths).
 - Maintain `data_integrity_report.json` with MD5 digests for training/testing/external splits
 - Provide PowerShell/bash scripts for deterministic re-runs on laptop hardware
 - Document monitored metrics (accuracy, calibration, runtime, uncertainty) in `reports/ensemble_summary.md`
 - Package explainability artifacts (Grad-CAM++, SHAP) for clinician review
 - Archive external-validation findings and domain-adaptation notes in `reports/external_validation.md`
 - Track literature comparisons (dataset, metrics, hardware footprint) in a structured table
+
+### 6.4 User Interface & Deployment Hooks
+
+- Static frontend scaffold under `frontend/` (HTML/CSS/JS) enabling MRI image or feature vector upload; wired to `/api/predict`.
+- By default the frontend posts to the FastAPI backend that wraps `EnsembleService`; responses include class prediction, per-class probabilities, entropy, variance, and agreement.
+- Future work: integrate Grad-CAM++ overlays, patient metadata forms, and authentication for clinician workflows.
 
 ---
 

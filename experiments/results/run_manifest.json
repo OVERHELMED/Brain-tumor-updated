@@ -1,0 +1,30 @@
+{
+  "generated_at": "2025-11-09T08:38:48.638549Z",
+  "python_version": "3.10.8 (tags/v3.10.8:aaaf517, Oct 11 2022, 16:50:30) [MSC v.1933 64 bit (AMD64)]",
+  "dependency_versions": {
+    "numpy": "1.26.4",
+    "scikit-learn": "1.6.1",
+    "torch": "2.8.0"
+  },
+  "feature_hashes": {
+    "features\\combined\\training_X.npy": "18e14d88fa828983c0215f577bfb991a",
+    "features\\combined\\training_y.npy": "6b44bb1e3b9e5f69eaba2cc8d42a65a3",
+    "features\\combined\\calibration_X.npy": "fb7ac7f92f2b2e9991d0ca2b504c9ddd",
+    "features\\combined\\calibration_y.npy": "05770650ba65e92ee8d6cd1ac46c1dca",
+    "features\\combined\\testing_X.npy": "9b50c9281f016cbd81347a966ca6e64b",
+    "features\\combined\\testing_y.npy": "a3ed361b38206c845709ee27d062d70b",
+    "features\\combined\\external_X.npy": "b3d039925e03824563c63574bd2861a8",
+    "features\\combined\\external_y.npy": "94dedf12df286232c766331985639d32"
+  },
+  "model_hashes": {
+    "experiments\\models\\ensemble\\feature_scaler.pkl": "6342e64a7062c2e363fada4b63cb4753",
+    "experiments\\models\\ensemble\\logistic_regression.pkl": "a89787085ce731ab247801bd68669479",
+    "experiments\\models\\ensemble\\svm_linear.pkl": "332157f33c39377c15ed2bd6e462ea0f",
+    "experiments\\models\\ensemble\\svm_rbf.pkl": "bc7f84d539fb6ff11c122362491c6839",
+    "experiments\\models\\ensemble\\random_forest.pkl": "cf6260f41ef9de3f34bc432f504c5a61",
+    "experiments\\models\\ensemble\\xgboost.pkl": "bf3ab5d3df342a380afc821433d6bb55",
+    "experiments\\models\\ensemble\\calibration_metadata.json": "3a575a9aa1b1bcc5b47c0f3b54646a9a"
+  },
+  "extra_hashes": {},
+  "notes": "Phase 6 baseline manifest"
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brain MRI Ensemble Predictor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Phase 8 — Brain MRI Ensemble Predictor</h1>
+      <p>Upload a preprocessed feature vector or image to obtain ensemble predictions.</p>
+    </header>
+
+    <main>
+      <section class="card">
+        <form id="uploadForm">
+          <label for="imageInput">Brain MRI Image</label>
+          <input type="file" id="imageInput" accept="image/*" />
+
+          <button type="submit">Submit for Prediction</button>
+        </form>
+      </section>
+
+      <section class="card" id="resultsCard" hidden>
+        <h2>Prediction Results</h2>
+        <div id="results"></div>
+      </section>
+    </main>
+
+    <footer>
+      <small>
+        Powered by Phase 3–7 ensemble pipeline. This demo expects a backend endpoint at
+        <code>/api/predict</code> responding with JSON probabilities.
+      </small>
+    </footer>
+
+    <script src="main.js"></script>
+  </body>
+</html>
+
