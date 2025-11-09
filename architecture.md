@@ -168,12 +168,14 @@ Project-2/features/
    - Hyperparameters: C ∈ {0.1, 1, 10, 100}
    - Why: Fast, interpretable
 
-2. **Linear SVM**
-   - Hyperparameters: C ∈ {0.1, 1, 10}
-   - Why: Linear decision boundary
+2. **Linear SVM (SGD)**
+   - Implementation: SGDClassifier (hinge loss) with early stopping
+   - Hyperparameters: α ∈ {1e-4, 5e-4}
+   - Why: Linear boundary with fast convergence on large feature sets
 
 3. **RBF SVM**
-   - Hyperparameters: C ∈ {0.1, 1, 10}, gamma ∈ {'scale', 'auto', 0.001, 0.01}
+   - Preprocessing: PCA (1,500 comps) + StandardScaler
+   - Hyperparameters: C ∈ {1, 10}, gamma ∈ {'scale', 0.001}
    - Why: Non-linear patterns
 
 4. **Random Forest**
@@ -188,14 +190,15 @@ Project-2/features/
 
 **For Each Classifier:**
 1. Load combined features for training/testing
-2. Standardize features (fit scaler on training only) and persist scaler statistics (`scaler_mean.npy`, `scaler_var.npy`)
-3. Hyperparameter tuning (5-fold cross-validation)
-4. Train best model on full training set
-5. Apply calibration (temperature scaling / Platt) using a held-out validation fold
-6. Evaluate on testing set & external set
-7. Save trained classifier, scaler, and calibration parameters
-8. Log training wall-clock runtime and peak memory (PowerShell `Measure-Command`, `psutil`, or `torch.utils.benchmark`)
-9. Capture class imbalance strategy (class weights / stratified resampling) in training log
+2. (SVMs only) Apply PCA reduction to 1,500 components before scaling
+3. Standardize features (fit scaler on training only) and persist scaler statistics (`scaler_mean.npy`, `scaler_var.npy`)
+4. Hyperparameter tuning (5-fold CV by default; runtime-sensitive runs—e.g., laptop XGBoost—use the CLI flag `--cv-splits 3` to keep wall-clock manageable)
+5. Train best model on full training set
+6. Apply calibration (temperature scaling / Platt) using a held-out validation fold
+7. Evaluate on testing set & external set
+8. Save trained classifier, scaler, and calibration parameters
+9. Log training wall-clock runtime and peak memory (PowerShell `Measure-Command`, `psutil`, or `torch.utils.benchmark`)
+10. Capture class imbalance strategy (class weights / stratified resampling) in training log
 
 **Output Structure:**
 ```
@@ -261,6 +264,13 @@ Project-2/experiments/models/ensemble/
 - `load_models()` - Load all classifiers and scaler
 - `predict_ensemble(features)` - Get ensemble prediction
 - `predict_batch(features_batch)` - Batch prediction
+- `evaluate_split(split)` - Loads stored combined features (training/testing/external) and logs accuracy, macro/micro-F1, ROC-AUC, log-loss, ECE, entropy, variance, and agreement; calibration split evaluation requires persisting its combined features separately.
+
+**Phase 4 Summary (13 Nov 2025):**
+- `training`: accuracy = 1.0000, macro-F1 = 1.0000, log-loss ≈ 0.007, ECE ≈ 0.0070.
+- `calibration`: accuracy = 1.0000, macro-F1 = 1.0000, log-loss ≈ 0.010, ECE ≈ 0.0099 (saved to `features/combined/calibration_*.npy` via updated Phase 3 pipeline).
+- `testing`: accuracy = 1.0000, macro-F1 = 1.0000, log-loss ≈ 0.014, ECE ≈ 0.0133.
+- `external`: accuracy ≈ 0.9712, macro-F1 ≈ 0.9661, ROC-AUC ≈ 0.9965, ECE ≈ 0.0074.
 
 **Output Format:**
 ```python
@@ -321,25 +331,18 @@ Project-2/experiments/models/ensemble/
 
 **Script:** `evaluate_ensemble.py`
 
-**Key Functions:**
-- `evaluate_individual_classifiers()` - Evaluate each classifier separately
-- `evaluate_ensemble()` - Evaluate ensemble performance
-- `compare_performance()` - Generate comparison table
-- `generate_report()` - Create evaluation report
-- `analyze_uncertainty()` - Summarize entropy/variance histograms
-- `profile_inference()` - Measure per-model extraction + ensemble latency
-- `document_external_gap()` - Compare internal vs external performance
+**Responsibilities:**
+- Load Phase 3 classifier metrics (`phase3_metrics.json`) and Phase 4 ensemble metrics (`phase4_ensemble_metrics.json`).
+- Merge per-split results into unified tables covering accuracy, macro-F1, log loss, ECE, ROC-AUC, and (for the ensemble) uncertainty statistics.
+- Highlight the best-performing model per metric to support narrative discussion.
+- Persist CSV summaries per split (`phase5_<split>_summary.csv`) and an aggregate JSON manifest (`phase5_summary.json`).
 
-**Output:**
-- Performance comparison table
-- Confusion matrices
-- ROC curves
-- Evaluation report JSON
-- Calibration curves & reliability diagrams
-- Uncertainty histograms
-- Runtime & memory profile
-- External vs internal analysis narrative
-- Literature comparison table (auto-generated CSV + markdown)
+**Outputs (13 Nov 2025 run):**
+- `phase5_training_summary.csv` (ensemble only, accuracy = 1.000, log-loss ≈ 0.007, ECE ≈ 0.0070).
+- `phase5_calibration_summary.csv` (logistic regression & ensemble both 1.000 accuracy; SVM-RBF lowest log-loss ≈ 0.0064; XGBoost best ECE ≈ 0.0026).
+- `phase5_testing_summary.csv` (logistic regression & ensemble tie at 1.000 accuracy; SVM-RBF lowest log-loss ≈ 0.0077; XGBoost best ECE ≈ 0.0015).
+- `phase5_external_summary.csv` (logistic regression highest accuracy ≈ 0.973; ensemble best log-loss ≈ 0.145 and ECE ≈ 0.0074).
+- `phase5_summary.json` consolidating the above tables for downstream reporting.
 
 ### 5.4 Literature Benchmarks to Surpass
 
@@ -509,7 +512,7 @@ Project-2/
 
 3. **Computational Cost**
    - Risk: Long training/inference time
-   - Mitigation: Optimize batch sizes, use GPU if available
+   - Mitigation: Optimize batch sizes, use GPU if available, apply PCA + SGD-based linear SVM to keep CV runtime under laptop limits
 
 4. **Memory Issues**
    - Risk: Out of memory during feature extraction
@@ -538,7 +541,7 @@ Project-2/
 | Linear SVM | Linear | C: [0.1, 1, 10] | L2 |
 | RBF SVM | Non-linear | C: [0.1, 1, 10], gamma: ['scale', 'auto', 0.001, 0.01] | L2 |
 | Random Forest | Tree-based | n_estimators: [100, 200], max_depth: [10, 20, None] | Tree depth |
-| XGBoost | Gradient Boosting | learning_rate, max_depth, n_estimators | L1/L2 |
+| XGBoost | Gradient Boosting | learning_rate, max_depth, n_estimators | L1/L2; default 5-fold, `--cv-splits 3` when runtime constrained |
 
 ### Data Flow
 

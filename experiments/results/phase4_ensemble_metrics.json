@@ -1,0 +1,122 @@
+{
+  "testing": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "micro_f1": 1.0,
+    "log_loss": 0.014083200767713848,
+    "true_class_probability": 0.9866880682455064,
+    "ece": 0.013311931754493533,
+    "mean_entropy": 0.05845567045792106,
+    "mean_probability_variance": 0.0012652574314226906,
+    "mean_agreement": 0.9977498918217222,
+    "roc_auc_ovr": 1.0,
+    "per_class_precision": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "per_class_recall": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "per_class_f1": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "external": {
+    "accuracy": 0.9712025316455696,
+    "macro_f1": 0.9660748505545651,
+    "micro_f1": 0.9712025316455696,
+    "log_loss": 0.14545221179466486,
+    "true_class_probability": 0.9542322205719083,
+    "ece": 0.007402622795722038,
+    "mean_entropy": 0.0859779930211145,
+    "mean_probability_variance": 0.003909690944588666,
+    "mean_agreement": 0.983481012658228,
+    "roc_auc_ovr": 0.9964536794483211,
+    "per_class_precision": [
+      1.0,
+      0.964984552008239,
+      0.8761061946902655,
+      0.9988776655443322
+    ],
+    "per_class_recall": [
+      0.9136069114470843,
+      1.0,
+      1.0,
+      0.9877913429522752
+    ],
+    "per_class_f1": [
+      0.9548532731376976,
+      0.9821802935010482,
+      0.9339622641509434,
+      0.9933035714285714
+    ]
+  },
+  "calibration": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "micro_f1": 1.0,
+    "log_loss": 0.010471743775592356,
+    "true_class_probability": 0.9900596804017955,
+    "ece": 0.009940319598204628,
+    "mean_entropy": 0.04670276797382524,
+    "mean_probability_variance": 0.0008585899938858905,
+    "mean_agreement": 0.9979854504756576,
+    "roc_auc_ovr": 1.0,
+    "per_class_precision": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "per_class_recall": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "per_class_f1": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "training": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "micro_f1": 1.0,
+    "log_loss": 0.007142527019678802,
+    "true_class_probability": 0.9930454218376997,
+    "ece": 0.006954578162300233,
+    "mean_entropy": 0.036826630116223474,
+    "mean_probability_variance": 0.0004367944050120262,
+    "mean_agreement": 0.999697732997481,
+    "roc_auc_ovr": 1.0,
+    "per_class_precision": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "per_class_recall": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "per_class_f1": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  }
+}

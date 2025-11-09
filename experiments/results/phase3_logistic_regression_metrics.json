@@ -1,0 +1,92 @@
+{
+  "name": "logistic_regression",
+  "best_params": {
+    "clf__C": 10.0
+  },
+  "calibration_method": "sigmoid (Platt)",
+  "train_time_seconds": 1344.2342686000002,
+  "peak_memory_mb": 0.0,
+  "metrics": {
+    "testing": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "micro_f1": 1.0,
+      "log_loss": 0.016387170711563145,
+      "true_class_probability": 0.9853882650818994,
+      "ece": 0.01461173491810085,
+      "roc_auc_ovr": 1.0,
+      "per_class_precision": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "per_class_recall": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "per_class_f1": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "external": {
+      "accuracy": 0.9731012658227848,
+      "macro_f1": 0.9699623186240293,
+      "micro_f1": 0.9731012658227848,
+      "log_loss": 0.27531066952253436,
+      "true_class_probability": 0.9583316321648783,
+      "ece": 0.013092673767840549,
+      "roc_auc_ovr": 0.991096682563944,
+      "per_class_precision": [
+        1.0,
+        0.961025641025641,
+        0.9061784897025171,
+        0.9932960893854749
+      ],
+      "per_class_recall": [
+        0.9211663066954644,
+        1.0,
+        1.0,
+        0.9866814650388457
+      ],
+      "per_class_f1": [
+        0.9589657110736368,
+        0.9801255230125523,
+        0.9507803121248499,
+        0.989977728285078
+      ]
+    },
+    "calibration": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "micro_f1": 1.0,
+      "log_loss": 0.011035806184128607,
+      "true_class_probability": 0.9900065058638396,
+      "ece": 0.00999349413616026,
+      "roc_auc_ovr": 1.0,
+      "per_class_precision": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "per_class_recall": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "per_class_f1": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

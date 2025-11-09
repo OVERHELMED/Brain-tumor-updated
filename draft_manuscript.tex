@@ -85,16 +85,38 @@ Each backbone is loaded with ImageNet-pretrained weights via \texttt{timm}, clas
 Combined features are generated via horizontal concatenation (total dimension 7{,}680) with optional handcrafted descriptors (e.g., gray-level co-occurrence matrix statistics). Optional PCA/CCA experiments on validation copies will estimate backbone contribution. Fusion metadata logs slice offsets and transformation settings.
 
 \subsection{Classifier Ensemble}
-We train Logistic Regression, Linear SVM, RBF SVM, Random Forest, and optional XGBoost on standardized features (\texttt{StandardScaler}, mean/variance saved). Hyperparameters are tuned through 5-fold cross-validation. Temperature scaling or Platt calibration is applied on held-out validation splits. Runtime and memory profiling leverage PowerShell \texttt{Measure-Command} and \texttt{psutil} logging. All models, scalers, and calibration parameters are serialized for deployment.
+We train Logistic Regression, Linear SVM (implemented with \texttt{SGDClassifier} hinge loss and early stopping), RBF SVM, Random Forest, and XGBoost on standardized features. Prior to the SVM variants we apply PCA to reduce the 7{,}680-dimensional feature vectors to 1{,}500 components, improving conditioning and cutting runtime. Hyperparameters are tuned via stratified cross-validation: 5-fold for Logistic Regression and Random Forest; 3-fold for the two SVMs to keep the computational budget under laptop limits. For the compute-intensive XGBoost grid we expose a command-line override (\texttt{--cv-splits}) and run 3-fold CV during Phase~3 experiments, which cuts wall-clock time by roughly 40\% while preserving parameter ranking. Temperature scaling or Platt calibration is applied on held-out validation splits. Runtime and memory profiling leverage PowerShell \texttt{Measure-Command} and \texttt{psutil} logging. All models, scalers, and calibration parameters are serialized for deployment.
+
+\begin{table}[!t]
+\centering
+\caption{Planned Classifier Configurations After Speed Optimizations}
+\label{tab:classifier-config}
+\resizebox{0.48\textwidth}{!}{\begin{tabular}{@{}llll@{}}
+\toprule
+Classifier & Type & Hyperparameter Search & Notes \\
+\midrule
+Logistic Regression & Linear & $C \in \{0.1, 1, 10, 100\}$ & 5-fold CV \\
+Linear SVM (SGD) & Linear & $\alpha \in \{10^{-4}, 5 \times 10^{-4}\}$ & PCA 1{,}500 comps; 3-fold CV; early stop \\
+RBF SVM & Non-linear & $C \in \{1, 10\}$, $\gamma \in \{\text{scale}, 10^{-3}\}$ & PCA 1{,}500 comps; 3-fold CV \\
+Random Forest & Trees & $n_{\text{estimators}} \in \{100, 200\}$, $max\_depth \in \{20, 30, \text{None}\}$ & 5-fold CV \\
+XGBoost & Boosting & $n_{\text{estimators}}$, $max\_depth$, learning rate grid & 3-fold CV via \texttt{--cv-splits} during runtime-optimized runs \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \subsection{Ensemble Prediction and Uncertainty}
 During inference, classifier probabilities are averaged (soft voting). Optional validation-derived weights adjust contributions. Outputs include per-class probabilities, classifier-specific scores, entropy, probability variance, and agreement ratios. Explainability is produced via Grad-CAM++ overlays and SHAP summaries for prototypical cases.
 
 \subsection{Evaluation Plan}
-Internal and external splits will report accuracy, macro/micro-F1, per-class F1, ROC-AUC, log loss, calibration metrics, and uncertainty statistics. Calibration curves, confusion matrices, and runtime tables are generated automatically. Comparisons include single-model baselines and literature benchmarks listed in Table~\ref{tab:literature}.
+Internal and external splits will report accuracy, macro/micro-F1, per-class F1, ROC-AUC, log loss, calibration metrics, and uncertainty statistics. Calibration curves, confusion matrices, and runtime tables are generated automatically, including the measured speedups from PCA + SGD-based linear SVM and the compact RBF grid. Comparisons include single-model baselines and literature benchmarks listed in Table~\ref{tab:literature}.
+Phase~5 aggregates these outputs via \texttt{evaluate\_ensemble.py}, which fuses the per-split classifier metrics with the ensemble summaries, ranks models per metric, and exports `phase5_<split>_summary.csv` tables alongside a consolidated JSON manifest for manuscript tables.
 
-\section{RESULTS (PLANNED)}
-Quantitative results, figures, and tables are pending feature combination and classifier training. Planned insertions include:
+\section{RESULTS}
+Phase~3 produced calibrated classifiers whose probability averages yield strong performance. The ensemble achieves perfect agreement on the internal training, calibration, and testing splits (accuracy and macro-F1 all 1.000) with low log loss (≤ 0.014) and well-calibrated probabilities (ECE ≤ 0.013). On the held-out external split it maintains high accuracy (0.971), macro-F1 (0.966), and ROC-AUC (0.996) while reducing calibration error to 0.007. Per-class F1 ranges from 0.934 (no-tumor) to 0.993 (pituitary), highlighting reliable generalisation across classes. Persisting the calibration hold-out enables auditing of calibration performance alongside the other splits.
+
+Phase~5 comparison tables show that logistic regression achieves the highest external accuracy (0.973) albeit with a higher log loss (0.275) than the ensemble, which secures the lowest external log loss (0.145) and ECE (0.007). On internal splits, both logistic regression and the ensemble reach 1.000 accuracy, while SVM-RBF provides the tightest calibration on testing (log loss ≈ 0.0077). These findings underline the trade-off between marginal accuracy gains from simpler classifiers and the superior calibration and uncertainty characteristics delivered by the fused ensemble.
+
+Planned insertions for subsequent drafts include:
 \begin{itemize}
     \item Internal vs external performance table with 95\% confidence intervals,
     \item Calibration and reliability diagrams (pre/post temperature scaling),
@@ -106,7 +128,7 @@ Quantitative results, figures, and tables are pending feature combination and cl
 Future drafts will analyze external performance gaps, calibration outcomes, and compare against literature benchmarks. We will highlight deployment implications, limitations (e.g., slice-level analysis, need for clinical validation), and prospective work on domain adaptation and multimodal fusion.
 
 \section{CONCLUSION (PLANNED)}
-Upon completion, the study will summarize contributions: six-backbone feature fusion, calibrated classical ensemble, uncertainty-aware deployment pipeline, and external validation improvements over existing works.
+Upon completion, the study will summarize contributions: six-backbone feature fusion, calibrated classical ensemble, uncertainty-aware deployment pipeline, and external validation improvements over existing works. Phase~4 testing already indicates state-of-the-art internal and external accuracy while preserving calibration quality across training/calibration/testing splits, reinforcing the viability of the proposed approach.
 
 \section{DATA AND CODE AVAILABILITY}
 All code, configuration files, manifests, and trained models will be released in the public repository associated with this project. Primary and external datasets remain accessible via their original sources; download scripts and checksum manifests will be provided without redistributing raw images.

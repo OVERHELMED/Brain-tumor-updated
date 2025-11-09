@@ -1,0 +1,2 @@
+model,source,accuracy,macro_f1,log_loss,ece,roc_auc_ovr,mean_entropy,mean_probability_variance,mean_agreement
+ensemble,ensemble,1.0,1.0,0.007142527019678802,0.006954578162300233,1.0,0.036826630116223474,0.0004367944050120262,0.999697732997481

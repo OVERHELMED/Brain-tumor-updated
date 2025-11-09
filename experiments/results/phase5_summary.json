@@ -1,0 +1,270 @@
+{
+  "calibration": {
+    "best_by_metric": {
+      "accuracy": "logistic_regression",
+      "macro_f1": "logistic_regression",
+      "log_loss": "svm_rbf",
+      "ece": "xgboost"
+    },
+    "rows": [
+      {
+        "model": "logistic_regression",
+        "source": "classifier",
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "log_loss": 0.011035806184128607,
+        "ece": 0.00999349413616026,
+        "roc_auc_ovr": 1.0,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "ensemble",
+        "source": "ensemble",
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "log_loss": 0.010471743775592356,
+        "ece": 0.009940319598204628,
+        "roc_auc_ovr": 1.0,
+        "mean_entropy": 0.04670276797382524,
+        "mean_probability_variance": 0.0008585899938858905,
+        "mean_agreement": 0.9979854504756576
+      },
+      {
+        "model": "svm_rbf",
+        "source": "classifier",
+        "accuracy": 0.9994404029099049,
+        "macro_f1": 0.9994134188340634,
+        "log_loss": 0.006375789203159989,
+        "ece": 0.0038678685399490265,
+        "roc_auc_ovr": 1.0,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "xgboost",
+        "source": "classifier",
+        "accuracy": 0.9977616116396195,
+        "macro_f1": 0.9976926579045476,
+        "log_loss": 0.011574038691459844,
+        "ece": 0.0025944082448348172,
+        "roc_auc_ovr": 0.9999986692737073,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "random_forest",
+        "source": "classifier",
+        "accuracy": 0.9972020145495244,
+        "macro_f1": 0.997117022395675,
+        "log_loss": 0.012950841972583066,
+        "ece": 0.007466612408779411,
+        "roc_auc_ovr": 0.9999815131376817,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "svm_linear",
+        "source": "classifier",
+        "accuracy": 0.9955232232792389,
+        "macro_f1": 0.9955436678317152,
+        "log_loss": 0.02340315028273877,
+        "ece": 0.01332655741908398,
+        "roc_auc_ovr": 0.9999599813126661,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      }
+    ]
+  },
+  "external": {
+    "best_by_metric": {
+      "accuracy": "logistic_regression",
+      "macro_f1": "logistic_regression",
+      "log_loss": "ensemble",
+      "ece": "ensemble"
+    },
+    "rows": [
+      {
+        "model": "logistic_regression",
+        "source": "classifier",
+        "accuracy": 0.9731012658227848,
+        "macro_f1": 0.9699623186240293,
+        "log_loss": 0.27531066952253436,
+        "ece": 0.013092673767840549,
+        "roc_auc_ovr": 0.991096682563944,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "ensemble",
+        "source": "ensemble",
+        "accuracy": 0.9712025316455696,
+        "macro_f1": 0.9660748505545651,
+        "log_loss": 0.14545221179466486,
+        "ece": 0.007402622795722038,
+        "roc_auc_ovr": 0.9964536794483211,
+        "mean_entropy": 0.0859779930211145,
+        "mean_probability_variance": 0.003909690944588666,
+        "mean_agreement": 0.983481012658228
+      },
+      {
+        "model": "xgboost",
+        "source": "classifier",
+        "accuracy": 0.964873417721519,
+        "macro_f1": 0.9612981599075268,
+        "log_loss": 0.17728150093950215,
+        "ece": 0.027972273894031303,
+        "roc_auc_ovr": 0.9973061870654603,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "svm_linear",
+        "source": "classifier",
+        "accuracy": 0.964240506329114,
+        "macro_f1": 0.9600861859150394,
+        "log_loss": 0.3195025833594877,
+        "ece": 0.025812965438896517,
+        "roc_auc_ovr": 0.990870002598555,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "svm_rbf",
+        "source": "classifier",
+        "accuracy": 0.964240506329114,
+        "macro_f1": 0.9588242301462105,
+        "log_loss": 0.4796744177197641,
+        "ece": 0.030192920854286476,
+        "roc_auc_ovr": 0.9889073688230618,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "random_forest",
+        "source": "classifier",
+        "accuracy": 0.9541139240506329,
+        "macro_f1": 0.9489325961184235,
+        "log_loss": 0.15718954312374497,
+        "ece": 0.019570370252887447,
+        "roc_auc_ovr": 0.9991066876032694,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      }
+    ]
+  },
+  "testing": {
+    "best_by_metric": {
+      "accuracy": "logistic_regression",
+      "macro_f1": "logistic_regression",
+      "log_loss": "svm_rbf",
+      "ece": "xgboost"
+    },
+    "rows": [
+      {
+        "model": "logistic_regression",
+        "source": "classifier",
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "log_loss": 0.016387170711563145,
+        "ece": 0.01461173491810085,
+        "roc_auc_ovr": 1.0,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "ensemble",
+        "source": "ensemble",
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "log_loss": 0.014083200767713848,
+        "ece": 0.013311931754493533,
+        "roc_auc_ovr": 1.0,
+        "mean_entropy": 0.05845567045792106,
+        "mean_probability_variance": 0.0012652574314226906,
+        "mean_agreement": 0.9977498918217222
+      },
+      {
+        "model": "svm_rbf",
+        "source": "classifier",
+        "accuracy": 0.9991345737775854,
+        "macro_f1": 0.9991400900914189,
+        "log_loss": 0.007679918312028344,
+        "ece": 0.003807368209664652,
+        "roc_auc_ovr": 1.0,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "xgboost",
+        "source": "classifier",
+        "accuracy": 0.9974037213327563,
+        "macro_f1": 0.9974193262803772,
+        "log_loss": 0.013888482503877633,
+        "ece": 0.0014576382901052014,
+        "roc_auc_ovr": 0.9999969179496557,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "random_forest",
+        "source": "classifier",
+        "accuracy": 0.9965382951103419,
+        "macro_f1": 0.9965584415584415,
+        "log_loss": 0.015389570388756135,
+        "ece": 0.00987473634466936,
+        "roc_auc_ovr": 0.9999720871996822,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      },
+      {
+        "model": "svm_linear",
+        "source": "classifier",
+        "accuracy": 0.9956728688879273,
+        "macro_f1": 0.9957293718607755,
+        "log_loss": 0.039723649915309786,
+        "ece": 0.02205739672375445,
+        "roc_auc_ovr": 0.9997841881605057,
+        "mean_entropy": NaN,
+        "mean_probability_variance": NaN,
+        "mean_agreement": NaN
+      }
+    ]
+  },
+  "training": {
+    "best_by_metric": {
+      "accuracy": "ensemble",
+      "macro_f1": "ensemble",
+      "log_loss": "ensemble",
+      "ece": "ensemble"
+    },
+    "rows": [
+      {
+        "model": "ensemble",
+        "source": "ensemble",
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "log_loss": 0.007142527019678802,
+        "ece": 0.006954578162300233,
+        "roc_auc_ovr": 1.0,
+        "mean_entropy": 0.036826630116223474,
+        "mean_probability_variance": 0.0004367944050120262,
+        "mean_agreement": 0.999697732997481
+      }
+    ]
+  }
+}
