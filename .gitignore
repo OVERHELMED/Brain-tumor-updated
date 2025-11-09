@@ -18,3 +18,7 @@ __pycache__/
 # Logs and reports that can be regenerated
 *.log
 reports/
+
+# Serialized model artifacts
+experiments/models/
+*.pkl
